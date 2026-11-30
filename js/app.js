@@ -325,7 +325,7 @@ function rowCard(cafe, ad = false, inFavorites = false) {  // 가로 카드 : �
     </div>
   </article>`;
 }
-const emptyPage = () => `<div class="empty-page"><img class="logo-empty" src="img/logo.svg" alt=""><p>결과가 없어요</p><button type="button" class="link-btn" data-go="home">홈으로</button></div>`;
+const emptyPage = () => `<div class="empty-page"><img class="logo-empty" src="data/img/logo.png" alt=""><p>결과가 없어요</p><button type="button" class="link-btn" data-go="home">홈으로</button></div>`;
 const emptyBox = text => `<div class="empty-box">${esc(text)}</div>`;
 
 /* ---------- 화면 렌더 ---------- */
@@ -474,7 +474,7 @@ function renderProfile() {
   const favs = state.favorites.map(id => cafes.find(c => c.id === id)).filter(Boolean).slice(0, 2);
   const recents = state.recent.map(id => cafes.find(c => c.id === id)).filter(Boolean).slice(0, 2);
   $("#profileContent").innerHTML = `
-    <button type="button" class="profile-row" data-go="profileEdit"><img class="avatar" src="img/avatar.png" alt="" aria-hidden="true"><span class="profile-text"><strong>${esc(u.nickname)}님</strong><small>${has ? esc(profileLabel(u)) : "내 강아지 정보를 입력해 보세요"}</small></span><span class="arrow" aria-hidden="true">&gt;</span></button>
+    <button type="button" class="profile-row" data-go="profileEdit"><img class="avatar" src="data/img/avatar.png" alt="" aria-hidden="true"><span class="profile-text"><strong>${esc(u.nickname)}님</strong><small>${has ? esc(profileLabel(u)) : "내 강아지 정보를 입력해 보세요"}</small></span><span class="arrow" aria-hidden="true">&gt;</span></button>
     <div class="profile-section"><button type="button" class="section-link" data-go="cafes">맞춤 추천 &gt;</button>${recBlock}</div>
     <div class="profile-section"><button type="button" class="section-link" data-go="favorites">찜한 매장 &gt;</button>
       <div class="stack">${favs.length ? favs.map(c => rowCard(c, false, true)).join("") : emptyBox("찜한 매장 없음")}</div></div>
