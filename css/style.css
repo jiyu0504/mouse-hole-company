@@ -324,7 +324,7 @@ main { padding: var(--sp-1) var(--page-gutter) var(--nav-clearance); min-height:
 .profile-row strong { display: block; font-size: var(--fs-4xl); font-weight: var(--fw-regular); }
 .profile-row small { display: block; font-size: var(--fs-md); color: var(--text-muted); margin-top: var(--sp-3); }
 .profile-row .arrow { flex: none; font-size: var(--fs-2xl); }
-.section-link { display: block; border: 0; background: transparent; padding: var(--sp-4) var(--sp-1) var(--sp-3); font-size: var(--fs-4xl); font-weight: var(--fw-regular); }
+.section-link { display: block; border: 0; background: transparent; padding: var(--sp-4) var(--sp-1) var(--sp-3); font-size: var(--fs-35xl); font-weight: var(--fw-regular); }
 .profile-section + .profile-section { margin-top: var(--sp-8); }
 
 /* ========================== 하단 탭 ========================== */
