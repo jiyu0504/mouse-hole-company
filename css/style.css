@@ -172,7 +172,7 @@ main { padding: var(--sp-1) var(--page-gutter) var(--nav-clearance); min-height:
 
 .btn {
   border: 0; background: var(--surface-control); color: var(--text);
-  padding: var(--sp-3) var(--sp-5); font-size: var(--fs-4xl); white-space: nowrap;
+  padding: var(--sp-3) var(--sp-5); font-size: var(--fs-35xl); white-space: nowrap;
 }
 .btn:hover { background: var(--surface-field); }
 .btn.wide { display: block; width: 100%; margin-top: var(--sp-5); padding: var(--sp-5) var(--sp-5); font-size: var(--fs-35xl); }
@@ -218,7 +218,7 @@ main { padding: var(--sp-1) var(--page-gutter) var(--nav-clearance); min-height:
 .addr { font-size: var(--fs-2xl); margin-top: var(--sp-0); }
 .mini { font-size: var(--fs-sm); color: var(--text-muted); margin: var(--sp-2) 0 var(--sp-4); }
 .btn-row { display: flex; gap: var(--sp-5); }
-.btn-row .btn { flex: 1; font-size: var(--fs-4xl); padding: var(--sp-1) var(--sp-1); height: 35px; line-height: 1; }
+.btn-row .btn { flex: 1; font-size: var(--fs-35xl); padding: var(--sp-1) var(--sp-1); height: 35px; line-height: 1; }
 .btn-row .btn.saved { background: var(--surface-field); }
 
 /* ---------- 카드(가로) : 최근 본 / 찜 / 맞춤 추천 ---------- */
