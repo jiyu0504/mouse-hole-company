@@ -63,7 +63,8 @@
   --fs-xl: 16px;     /* 상세 칩, 본문, 후기 내용 */
   --fs-2xl: 16px;    /* 주소, 드롭다운, 세부조건 버튼 */
   --fs-3xl: 19px;    /* 후기 작성 라벨 */
-  --fs-4xl: 24px;    /* 카드 제목, 버튼, 제목 */
+  --fs-35xl: 22px;    /*버튼,*/
+  --fs-4xl: 24px;    /* 카드 제목, 제목 */
   --fs-5xl: 28px;    /* 페이지 제목, 상세 제목 */
   --fs-6xl: 30px;    /* 별점 선택 별 */
 
@@ -174,7 +175,7 @@ main { padding: var(--sp-1) var(--page-gutter) var(--nav-clearance); min-height:
   padding: var(--sp-3) var(--sp-5); font-size: var(--fs-4xl); white-space: nowrap;
 }
 .btn:hover { background: var(--surface-field); }
-.btn.wide { display: block; width: 100%; margin-top: var(--sp-5); padding: var(--sp-5) var(--sp-5); font-size: var(--fs-4xl); }
+.btn.wide { display: block; width: 100%; margin-top: var(--sp-5); padding: var(--sp-5) var(--sp-5); font-size: var(--fs-35xl); }
 .btn.dark { background: var(--surface-control); color: var(--text); font-size: var(--fs-xs); padding: var(--sp-2) var(--sp-4); }
 .btn.dark[aria-pressed="true"] { background: var(--surface-field); }
 .link-btn { border: 0; background: transparent; text-decoration: underline; font-size: var(--fs-xs); padding: var(--sp-2); }
