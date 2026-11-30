@@ -64,10 +64,9 @@ function destroyMap() { if (destroyMapFn) { try { destroyMapFn(); } catch (e) { 
 function mapCard(item) {
   if (item.lat == null || item.lng == null) return "";
   const route = `https://map.kakao.com/link/to/${encodeURIComponent(item.name)},${item.lat},${item.lng}`;   // 키 없이 쓰는 카카오맵 길찾기 링크
-  return `<div class="info-card map-card">
-    <div class="map-head"><h3>위치</h3><a class="btn dark" href="${esc(route)}" target="_blank" rel="noopener noreferrer">길찾기</a></div>
+  return `<div class="map-card">
     <div class="map-box" id="mapBox" role="region" aria-label="${esc(item.name)} 위치 지도"><span class="map-status">지도를 불러오는 중…</span></div>
-    <p class="sub">${esc(item.address)}</p>
+    <a class="btn dark map-route" href="${esc(route)}" target="_blank" rel="noopener noreferrer">길찾기</a>
   </div>`;
 }
 /* 위치 카드가 화면에 들어온 뒤 호출 */
@@ -290,10 +289,12 @@ document.addEventListener("error", e => {          // 사진 파일이 없으면
 const chipRow = item => `<div class="chip-row">${item.tags.slice(0, 2).map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>`;
 const regionLine = item => `서울 ${item.region}${item.dong ? " " + item.dong : ""}`;
 const isFav = id => !!state.user && state.favorites.includes(id);   // 로그인한 경우에만 찜 상태로 본다
-const favButton = cafe => {
+const favButton = (cafe, inFavorites = false) => {
   const on = isFav(cafe.id);
-  return `<button type="button" class="btn ${on ? "saved" : ""}" data-fav="${cafe.id}" aria-pressed="${on}">${on ? "♥ 찜함" : "찜하기"}</button>`;
+  const text = inFavorites && on ? "찜 삭제" : on ? "♥ 찜함" : "찜하기";   // 찜한 매장 목록에서는 '찜 삭제'
+  return `<button type="button" class="btn ${on ? "saved" : ""}" data-fav="${cafe.id}" aria-pressed="${on}">${text}</button>`;
 };
+const FAV_STAR = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.500l4.200 8.600 9.500 1.400-6.900 6.700 1.600 9.400L16 24.100l-8.400 4.500 1.600-9.400-6.900-6.700 9.500-1.400z"/></svg>`;
 
 function placeCard(item) {            // 세로 카드 : 홈 / 목록 / 명소
   const isCafe = item.kind === "cafe";
@@ -311,7 +312,7 @@ function placeCard(item) {            // 세로 카드 : 홈 / 목록 / 명소
     </div>
   </article>`;
 }
-function rowCard(cafe, ad = false) {  // 가로 카드 : 최근 본 / 찜 / 맞춤 추천
+function rowCard(cafe, ad = false, inFavorites = false) {  // 가로 카드 : 최근 본 / 찜 / 맞춤 추천
   return `<article class="rcard">
     ${photo(cafe, "")}
     <div class="rcard-body">
@@ -319,12 +320,12 @@ function rowCard(cafe, ad = false) {  // 가로 카드 : 최근 본 / 찜 / 맞�
       <div class="rcard-title"><h3>${esc(cafe.name)}</h3><span class="rate">${ratingText(cafe)}</span></div>
       <p class="addr">${esc(regionLine(cafe))}</p>
       <p class="mini">${esc(cafe.restriction || cafe.category)}</p>
-      <div class="btn-row"><button type="button" class="btn" data-open="${cafe.uid}">상세보기</button>${favButton(cafe)}</div>
+      <div class="btn-row"><button type="button" class="btn" data-open="${cafe.uid}">상세보기</button>${favButton(cafe, inFavorites)}</div>
       ${ad ? '<span class="ad-mark">AD</span>' : ""}
     </div>
   </article>`;
 }
-const emptyPage = () => `<div class="empty-page"><div class="ph" aria-hidden="true"></div><p>결과가 없어요</p><button type="button" class="link-btn" data-go="home">홈으로</button></div>`;
+const emptyPage = () => `<div class="empty-page"><img class="logo-empty" src="img/logo.svg" alt=""><p>결과가 없어요</p><button type="button" class="link-btn" data-go="home">홈으로</button></div>`;
 const emptyBox = text => `<div class="empty-box">${esc(text)}</div>`;
 
 /* ---------- 화면 렌더 ---------- */
@@ -385,30 +386,33 @@ function renderDetail({ kind, id }, fresh) {
     </div>`;
     if (item.lat != null) {
       const near = places.filter(p => p.lat != null).map(p => ({ p, d: distanceKm(item, p) })).filter(x => x.d <= 5).sort((a, b) => a.d - b.d).slice(0, 2);
-      if (near.length) nearbyBlock = `<div class="info-card"><h3>주변 명소</h3>${near.map(({ p, d }) => `<button type="button" class="nearby-row" data-open="${p.uid}"><span>${esc(p.name)}</span><small>${d.toFixed(1)}km</small></button>`).join("")}</div>`;
+      if (near.length) nearbyBlock = `<div class="info-card"><h3>주변 명소</h3>${near.map(({ p, d }) => `<button type="button" class="nearby-row" data-open="${p.uid}"><span>${esc(p.name)}<small>${esc(p.hoursText)}</small></span><small>${d.toFixed(1)}km</small></button>`).join("")}</div>`;
     }
   }
 
   $("#detailContent").innerHTML = `
-    ${photo(item, "detail-photo")}
+    ${photo(item, isCafe ? "detail-photo" : "detail-photo place")}
+    ${mapCard(item)}
     <div class="detail-chips">${item.tags.map(t => `<span>${esc(t)}</span>`).join("")}</div>
     <div class="info-card">
+      ${isCafe ? `<button type="button" class="fav-star" data-fav="${item.id}" aria-pressed="${isFav(item.id)}" aria-label="${isFav(item.id) ? "찜 삭제" : "찜하기"}">${FAV_STAR}</button>` : ""}
       <h2>${esc(item.name)}</h2>
+      <p class="addr-line">${esc(regionLine(item))}</p>
       ${rateLine}
       <p>${esc([item.category, item.restriction].filter(Boolean).join(" · "))}</p>
       ${item.requires.length ? `<p class="sub">입장 조건 : ${esc(item.requires.join(", "))}</p>` : ""}
       <dl class="facts">${facts.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("")}</dl>
     </div>
-    <div class="info-card"><h3>영업시간</h3><p>${esc(item.closedDays)}</p><p>${esc(item.hoursText)}</p></div>
-    ${mapCard(item)}${nearbyBlock}${reviewBlock}`;
+    <div class="info-card hours"><h3>영업시간</h3><p>${esc(item.closedDays)}</p><p>${esc(item.hoursText)}</p></div>
+    ${nearbyBlock}${reviewBlock}`;
   mountMap(item);
 
-  setHeaderAction(isCafe ? `<button type="button" class="btn dark" data-fav="${item.id}" aria-pressed="${isFav(item.id)}">${isFav(item.id) ? "♥ 찜함" : "찜하기"}</button>` : "");
+  setHeaderAction("");                 // 찜하기는 정보 카드의 별 버튼으로 이동 (디자인)
 }
 
 function renderIdList(containerId, ids, emptyText) {
   const list = ids.map(id => cafes.find(c => c.id === id)).filter(Boolean);
-  $("#" + containerId).innerHTML = list.length ? list.map(c => rowCard(c)).join("") : emptyBox(emptyText);
+  $("#" + containerId).innerHTML = list.length ? list.map(c => rowCard(c, false, containerId === "favoriteCards")).join("") : emptyBox(emptyText);
 }
 
 /* ---------- 내 정보 (강아지 크기 + 사는 지역) ----------
@@ -460,7 +464,7 @@ function renderProfile() {
   const rate = c => ratingOf(c).avg ?? -1;
   let recBlock;
   if (!has) {
-    recBlock = `<div class="empty-box">강아지 크기와 사는 지역을 입력하면<br>맞춤 추천을 받을 수 있어요.<br><button type="button" class="link-btn" data-go="profileEdit">정보 입력하기</button></div>`;
+    recBlock = `<div class="empty-box notice">강아지 크기와 사는 지역을 입력하면<br>맞춤 추천을 받을 수 있어요.<br><button type="button" class="link-btn" data-go="profileEdit">정보 입력하기</button></div>`;
   } else {
     const fits = cafes.filter(c => u.sizes.every(z => c.sizes.includes(z)));          // 키우는 강아지가 모두 들어갈 수 있는 곳
     const local = SEOUL_GU.includes(u.region) ? fits.filter(c => c.region === u.region) : [];
@@ -468,11 +472,14 @@ function renderProfile() {
     recBlock = rec ? rowCard(rec, true) : emptyBox("조건에 맞는 카페가 없어요");
   }
   const favs = state.favorites.map(id => cafes.find(c => c.id === id)).filter(Boolean).slice(0, 2);
+  const recents = state.recent.map(id => cafes.find(c => c.id === id)).filter(Boolean).slice(0, 2);
   $("#profileContent").innerHTML = `
-    <button type="button" class="profile-row" data-go="profileEdit"><span class="ph avatar" aria-hidden="true"></span><span class="profile-text"><strong>${esc(u.nickname)}님</strong><small>${has ? esc(profileLabel(u)) : "내 강아지 정보를 입력해 보세요"}</small></span><span class="arrow" aria-hidden="true">&gt;</span></button>
+    <button type="button" class="profile-row" data-go="profileEdit"><img class="avatar" src="img/avatar.png" alt="" aria-hidden="true"><span class="profile-text"><strong>${esc(u.nickname)}님</strong><small>${has ? esc(profileLabel(u)) : "내 강아지 정보를 입력해 보세요"}</small></span><span class="arrow" aria-hidden="true">&gt;</span></button>
     <div class="profile-section"><button type="button" class="section-link" data-go="cafes">맞춤 추천 &gt;</button>${recBlock}</div>
     <div class="profile-section"><button type="button" class="section-link" data-go="favorites">찜한 매장 &gt;</button>
-      <div class="stack">${favs.length ? favs.map(c => rowCard(c)).join("") : emptyBox("찜한 매장 없음")}</div></div>`;
+      <div class="stack">${favs.length ? favs.map(c => rowCard(c, false, true)).join("") : emptyBox("찜한 매장 없음")}</div></div>
+    <div class="profile-section"><button type="button" class="section-link" data-go="recent">최근 본 매장 &gt;</button>
+      <div class="stack">${recents.length ? recents.map(c => rowCard(c)).join("") : emptyBox("최근 본 매장이 없어요")}</div></div>`;
 }
 
 /* 내 정보 입력/수정 화면 */
@@ -502,7 +509,7 @@ function resetReviewForm() {
 }
 
 /* ---------- 라우팅 ---------- */
-const VIEW_TAB = { home: "home", cafes: "cafes", attractions: "attractions", recent: "recent", favorites: "profile", profile: "profile", profileEdit: "profile", login: "profile", signup: "profile" };
+const VIEW_TAB = { home: "home", cafes: "cafes", attractions: "attractions", recent: "profile", favorites: "profile", profile: "profile", profileEdit: "profile", login: "profile", signup: "profile" };
 function tabFor(view, params) {
   if (VIEW_TAB[view]) return VIEW_TAB[view];
   if (view === "filter") return params.from === "attractions" ? "attractions" : "cafes";
