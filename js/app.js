@@ -13,7 +13,7 @@
  */
 
 const DATA_FILES = { cafes: "data/json/dog_cafes.json", places: "data/json/outdoor_facilities.json" }  /* 경로는 index.html 기준 */;
-const MEMBERS_FILE = "@@@";   /* 회원 목록 JSON 경로+파일명 (index.html 기준) ← @@@를 바꾸세요. 예: "members/members.json" */
+const MEMBERS_FILE = "data/json/member";   
 const PAGE_SIZE = 20;
 
 /* ==========================================================================
