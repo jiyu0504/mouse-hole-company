@@ -280,8 +280,9 @@ main { padding: var(--sp-1) var(--page-gutter) var(--nav-clearance); min-height:
 
 /* 찜(별) 버튼 : 카페 상세 정보 카드 오른쪽 위 */
 .fav-star { position: absolute; top: var(--sp-3); right: var(--sp-3); width: 32px; height: 32px; padding: 0; border: 0; background: transparent; display: grid; place-items: center; }
-.fav-star svg { width: 32px; height: 32px; fill: var(--surface-card); stroke: var(--color-primary); stroke-width: 1.5; stroke-linejoin: round; }
-.fav-star[aria-pressed="true"] svg { fill: var(--color-primary); }
+.fav-star img { width: 32px; height: 32px; display: block; }
+.fav-star .star-on, .fav-star[aria-pressed="true"] .star-off { display: none; }
+.fav-star[aria-pressed="true"] .star-on { display: block; }
 
 .facts { display: grid; grid-template-columns: 56px 1fr; gap: var(--sp-1) var(--sp-3); margin: var(--sp-3) 0 0; font-size: var(--fs-md); }
 .facts dt { color: var(--text-muted); }
@@ -336,8 +337,7 @@ main { padding: var(--sp-1) var(--page-gutter) var(--nav-clearance); min-height:
   padding-bottom: env(safe-area-inset-bottom);
 }
 .bottom-nav button { flex: 1; border: 0; background: transparent; padding: var(--sp-5) 0; display: grid; place-items: center; position: relative; }
-.bottom-nav svg { width: var(--icon-size); height: var(--icon-size); fill: var(--color-primary); }
-.bottom-nav svg.stroke { fill: none; stroke: var(--color-primary); stroke-width: 5; }
+.bottom-nav img { width: var(--icon-size); height: var(--icon-size); object-fit: contain; display: block; }
 .bottom-nav button.active::after { content: ""; position: absolute; bottom: var(--sp-0); width: 18px; height: 3px; background: var(--color-primary-strong); border-radius: var(--radius-indicator); }
 @media (min-width: 600px) { .bottom-nav { bottom: var(--sp-8); border: var(--border-width) solid var(--color-primary); } }
 
