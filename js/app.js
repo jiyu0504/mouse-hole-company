@@ -273,9 +273,9 @@ function regionDropdown(id, caret) {
 }
 
 /* ---------- 카드 ---------- */
-/* 매장 사진: 아이디로 파일을 찾는다(count장 돌려쓰기). 예) img/cafes/1.jpg ~ 10.jpg, img/places/1.jpg ~ 10.jpg
+/* 매장 사진: 아이디로 파일을 찾는다(count장 돌려쓰기). 예) data/data/img/cafes/1.jpg ~ 10.jpg, data/data/img/places/1.jpg ~ 10.jpg
    파일이 없으면 기존 X 박스가 그대로 보인다. 확장자/폴더는 여기서만 바꾸면 된다. */
-const PHOTO_CONFIG = { cafe: "data/img/cafe", place: "data/img/place", ext: "jpg", count: 10 };   // count: 돌려쓸 사진 장수. 0이면 아이디 그대로 사용
+const PHOTO_CONFIG = { cafe: "data/data/data/img/cafe", place: "data/data/data/img/place", ext: "jpg", count: 10 };   // count: 돌려쓸 사진 장수. 0이면 아이디 그대로 사용
 function photoSrc(item) {
   const n = PHOTO_CONFIG.count ? ((item.id - 1) % PHOTO_CONFIG.count) + 1 : item.id;     // 아이디를 10으로 나눈 나머지: 1→1번, 2→2번 … 10,20,…→10번
   return `${PHOTO_CONFIG[item.kind]}/${n}.${PHOTO_CONFIG.ext}`;
@@ -294,7 +294,7 @@ const favButton = (cafe, inFavorites = false) => {
   const text = inFavorites && on ? "찜 삭제" : on ? "♥ 찜함" : "찜하기";   // 찜한 매장 목록에서는 '찜 삭제'
   return `<button type="button" class="btn ${on ? "saved" : ""}" data-fav="${cafe.id}" aria-pressed="${on}">${text}</button>`;
 };
-const FAV_STAR = `<img class="star-off" src="img/icons/star.png" alt=""><img class="star-on" src="img/icons/star-on.png" alt="">`;   // 찜 전 / 찜 후 아이콘 (aria-pressed에 따라 CSS가 하나만 보여 줌)
+const FAV_STAR = `<img class="star-off" src="data/data/img/icons/star.png" alt=""><img class="star-on" src="data/data/img/icons/star-on.png" alt="">`;   // 찜 전 / 찜 후 아이콘 (aria-pressed에 따라 CSS가 하나만 보여 줌)
 
 function placeCard(item) {            // 세로 카드 : 홈 / 목록 / 명소
   const isCafe = item.kind === "cafe";
@@ -325,7 +325,7 @@ function rowCard(cafe, ad = false, inFavorites = false) {  // 가로 카드 : �
     </div>
   </article>`;
 }
-const emptyPage = () => `<div class="empty-page"><img class="logo-empty" src="img/logo.png" alt=""><p>결과가 없어요</p><button type="button" class="link-btn" data-go="home">홈으로</button></div>`;
+const emptyPage = () => `<div class="empty-page"><img class="logo-empty" src="data/data/img/logo.png" alt=""><p>결과가 없어요</p><button type="button" class="link-btn" data-go="home">홈으로</button></div>`;
 const emptyBox = text => `<div class="empty-box">${esc(text)}</div>`;
 
 /* ---------- 화면 렌더 ---------- */
@@ -473,7 +473,7 @@ function renderProfile() {
   }
   const favs = state.favorites.map(id => cafes.find(c => c.id === id)).filter(Boolean).slice(0, 2);
   $("#profileContent").innerHTML = `
-    <button type="button" class="profile-row" data-go="profileEdit"><img class="avatar" src="img/avatar.png" alt="" aria-hidden="true"><span class="profile-text"><strong>${esc(u.nickname)}님</strong><small>${has ? esc(profileLabel(u)) : "내 강아지 정보를 입력해 보세요"}</small></span><span class="arrow" aria-hidden="true">&gt;</span></button>
+    <button type="button" class="profile-row" data-go="profileEdit"><img class="avatar" src="data/data/img/avatar.png" alt="" aria-hidden="true"><span class="profile-text"><strong>${esc(u.nickname)}님</strong><small>${has ? esc(profileLabel(u)) : "내 강아지 정보를 입력해 보세요"}</small></span><span class="arrow" aria-hidden="true">&gt;</span></button>
     <div class="profile-section"><button type="button" class="section-link" data-go="cafes">맞춤 추천 &gt;</button>${recBlock}</div>
     <div class="profile-section"><button type="button" class="section-link" data-go="favorites">찜한 매장 &gt;</button>
       <div class="stack">${favs.length ? favs.map(c => rowCard(c, false, true)).join("") : emptyBox("찜한 매장 없음")}</div></div>`;
