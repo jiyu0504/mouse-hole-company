@@ -13,6 +13,7 @@
  */
 
 const DATA_FILES = { cafes: "data/dog_cafes.json", places: "data/outdoor_facilities.json" }  /* 경로는 index.html 기준 */;
+const MEMBERS_FILE = "@@@";   /* 회원 목록 JSON 경로+파일명 (index.html 기준) ← @@@를 바꾸세요. 예: "members/members.json" */
 const PAGE_SIZE = 20;
 
 /* ==========================================================================
@@ -106,6 +107,7 @@ let cafes = [];
 let places = [];
 const state = {
   user: null,
+  members: [],            // 회원 목록 파일에서 읽은 회원 (아이디, 비밀번호, 닉네임, 크기, 지역)
   favorites: [],          // 카페 id
   recent: [],             // 카페 id
   filters: { region: "", dong: "", species: [], sizes: [], offers: [], status: [] },
@@ -273,7 +275,7 @@ function regionDropdown(id, caret) {
 }
 
 /* ---------- 카드 ---------- */
-/* 매장 사진: 아이디로 파일을 찾는다(count장 돌려쓰기). 예) data/img/cafes/1.jpg ~ 10.jpg, data/img/places/1.jpg ~ 10.jpg
+/* 매장 사진: 아이디로 파일을 찾는다(count장 돌려쓰기). 예) img/cafes/1.jpg ~ 10.jpg, img/places/1.jpg ~ 10.jpg
    파일이 없으면 기존 X 박스가 그대로 보인다. 확장자/폴더는 여기서만 바꾸면 된다. */
 const PHOTO_CONFIG = { cafe: "data/img/cafe", place: "data/img/place", ext: "jpg", count: 10 };   // count: 돌려쓸 사진 장수. 0이면 아이디 그대로 사용
 function photoSrc(item) {
@@ -436,16 +438,19 @@ const ID_RULE_TEXT = "아이디는 영문과 숫자만 사용해 4~20자로 입�
 const NICK_MIN = 2, NICK_MAX = 12;
 const nickLength = t => Array.from(t).length;                       // 이모지도 1글자로 센다
 const NICK_RULE_TEXT = `닉네임은 ${NICK_MIN}~${NICK_MAX}자로 입력해 주세요.`;
+const PW_PATTERN = /^(?=.*[A-Za-z])(?=.*\d)[\x21-\x7E]{6,20}$/;   // 영문+숫자 필수, 특수문자 허용, 한글·공백 불가, 6~20자
+const PW_RULE_TEXT = "비밀번호는 영문과 숫자를 포함해 6~20자로 입력해 주세요. (특수문자 사용 가능, 한글 불가)";
 const isValidNick = t => nickLength(t) >= NICK_MIN && nickLength(t) <= NICK_MAX && !/[\u0000-\u001F\u007F]/.test(t);
 
 function loadProfile(id) {
-  const saved = store("profile:" + id) || {};
+  const saved = store("profile:" + id) || state.members.find(m => m.id === id) || {};   // 내가 저장한 정보가 먼저, 없으면 회원 목록 파일
+  const password = typeof saved.password === "string" ? saved.password : "";
   const nickname = typeof saved.nickname === "string" && isValidNick(saved.nickname) ? saved.nickname : id;   // 닉네임이 없으면 아이디를 대신 보여줌
   const sizes = DOG_SIZES.filter(z => Array.isArray(saved.sizes) && saved.sizes.includes(z));   // 소형·중형·대형 순서로 정리
   const region = SEOUL_GU.includes(saved.region) || saved.region === OUTSIDE ? saved.region : "";
-  return sizes.length && region ? { nickname, sizes, region } : { nickname, sizes: [], region: "" };               // 한쪽만 있으면 없는 것으로 취급
+  return sizes.length && region ? { password, nickname, sizes, region } : { password, nickname, sizes: [], region: "" };               // 한쪽만 있으면 없는 것으로 취급
 }
-function saveProfile(u) { store("profile:" + u.id, { nickname: u.nickname, sizes: u.sizes, region: u.region }); }
+function saveProfile(u) { store("profile:" + u.id, { password: u.password, nickname: u.nickname, sizes: u.sizes, region: u.region }); }
 
 /* 내 정보를 목록 필터에 미리 적용 (로그인 직후 / 정보 저장 직후) */
 function applyProfileFilters() {
@@ -621,10 +626,12 @@ $("#profileForm").addEventListener("submit", e => {
 
 $("#loginForm").addEventListener("submit", e => {
   e.preventDefault();
-  // 데모 로그인 : 서버 인증 없이 입력한 아이디로 로그인 상태를 만든다.
-  const id = $("#loginId").value.trim();
+  // 데모 로그인 : 서버 없이 이 브라우저의 저장 정보 + 회원 목록 파일로 아이디/비밀번호를 확인한다. (비밀번호는 평문, 데모용)
+  const id = $("#loginId").value.trim(), password = $("#loginPassword").value;
   if (!ID_PATTERN.test(id)) { toast(ID_RULE_TEXT); return; }
-  state.user = { id, ...loadProfile(id) };              // nickname, sizes, region
+  const saved = store("profile:" + id) || state.members.find(m => m.id === id);
+  if (!saved || saved.password !== password) { toast("아이디 또는 비밀번호가 맞지 않아요."); return; }
+  state.user = { id, ...loadProfile(id) };              // password, nickname, sizes, region
   applyProfileFilters();                                // 내 지역/강아지 크기를 목록에 미리 선택
   $("#loginForm").reset();
   toast("로그인되었어요. (데모)");
@@ -632,12 +639,13 @@ $("#loginForm").addEventListener("submit", e => {
 });
 $("#signupForm").addEventListener("submit", e => {
   e.preventDefault();
-  const id = $("#signupId").value.trim(), nickname = $("#signupNickname").value.trim();
+  const id = $("#signupId").value.trim(), nickname = $("#signupNickname").value.trim(), password = $("#signupPassword").value;
   if (!ID_PATTERN.test(id)) { toast(ID_RULE_TEXT); return; }
   if (!isValidNick(nickname)) { toast(NICK_RULE_TEXT); return; }
-  if ($("#signupPassword").value !== $("#signupPasswordConfirm").value) { toast("비밀번호가 일치하지 않아요."); return; }
-  if (store("profile:" + id)) { toast("이미 사용 중인 아이디예요."); return; }       // 데모: 이 브라우저에 저장된 아이디 기준
-  store("profile:" + id, { nickname, sizes: [], region: "" });
+  if (!PW_PATTERN.test(password)) { toast(PW_RULE_TEXT); return; }
+  if (password !== $("#signupPasswordConfirm").value) { toast("비밀번호가 일치하지 않아요."); return; }
+  if (store("profile:" + id) || state.members.some(m => m.id === id)) { toast("이미 사용 중인 아이디예요."); return; }   // 데모: 이 브라우저에 저장된 아이디 + 회원 목록 파일 기준
+  store("profile:" + id, { password, nickname, sizes: [], region: "" });
   $("#signupForm").reset();
   toast("회원가입이 완료되었어요. 로그인해 주세요. (데모)");
   navigate("login");
@@ -659,6 +667,7 @@ async function init() {
     console.error(err);
     return;
   }
+  try { state.members = await loadJson(MEMBERS_FILE); } catch (err) { console.warn("회원 목록을 불러오지 못했어요:", err); }   // 없어도 앱은 동작
   state.favorites = (store("favorites") || []).filter(id => cafes.some(c => c.id === id));
   state.recent = (store("recent") || []).filter(id => cafes.some(c => c.id === id));
 
