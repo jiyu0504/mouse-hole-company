@@ -294,7 +294,7 @@ const favButton = (cafe, inFavorites = false) => {
   const text = inFavorites && on ? "찜 삭제" : on ? "♥ 찜함" : "찜하기";   // 찜한 매장 목록에서는 '찜 삭제'
   return `<button type="button" class="btn ${on ? "saved" : ""}" data-fav="${cafe.id}" aria-pressed="${on}">${text}</button>`;
 };
-const FAV_STAR = `<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2.500l4.200 8.600 9.500 1.400-6.900 6.700 1.600 9.400L16 24.100l-8.400 4.500 1.600-9.400-6.900-6.700 9.500-1.400z"/></svg>`;
+const FAV_STAR = `<img class="star-off" src="img/icons/star.png" alt=""><img class="star-on" src="img/icons/star-on.png" alt="">`;   // 찜 전 / 찜 후 아이콘 (aria-pressed에 따라 CSS가 하나만 보여 줌)
 
 function placeCard(item) {            // 세로 카드 : 홈 / 목록 / 명소
   const isCafe = item.kind === "cafe";
@@ -325,7 +325,7 @@ function rowCard(cafe, ad = false, inFavorites = false) {  // 가로 카드 : �
     </div>
   </article>`;
 }
-const emptyPage = () => `<div class="empty-page"><img class="logo-empty" src="data/img/logo.png" alt=""><p>결과가 없어요</p><button type="button" class="link-btn" data-go="home">홈으로</button></div>`;
+const emptyPage = () => `<div class="empty-page"><img class="logo-empty" src="img/logo.png" alt=""><p>결과가 없어요</p><button type="button" class="link-btn" data-go="home">홈으로</button></div>`;
 const emptyBox = text => `<div class="empty-box">${esc(text)}</div>`;
 
 /* ---------- 화면 렌더 ---------- */
@@ -472,14 +472,11 @@ function renderProfile() {
     recBlock = rec ? rowCard(rec, true) : emptyBox("조건에 맞는 카페가 없어요");
   }
   const favs = state.favorites.map(id => cafes.find(c => c.id === id)).filter(Boolean).slice(0, 2);
-  const recents = state.recent.map(id => cafes.find(c => c.id === id)).filter(Boolean).slice(0, 2);
   $("#profileContent").innerHTML = `
-    <button type="button" class="profile-row" data-go="profileEdit"><img class="avatar" src="data/img/avatar.png" alt="" aria-hidden="true"><span class="profile-text"><strong>${esc(u.nickname)}님</strong><small>${has ? esc(profileLabel(u)) : "내 강아지 정보를 입력해 보세요"}</small></span><span class="arrow" aria-hidden="true">&gt;</span></button>
+    <button type="button" class="profile-row" data-go="profileEdit"><img class="avatar" src="img/avatar.png" alt="" aria-hidden="true"><span class="profile-text"><strong>${esc(u.nickname)}님</strong><small>${has ? esc(profileLabel(u)) : "내 강아지 정보를 입력해 보세요"}</small></span><span class="arrow" aria-hidden="true">&gt;</span></button>
     <div class="profile-section"><button type="button" class="section-link" data-go="cafes">맞춤 추천 &gt;</button>${recBlock}</div>
     <div class="profile-section"><button type="button" class="section-link" data-go="favorites">찜한 매장 &gt;</button>
-      <div class="stack">${favs.length ? favs.map(c => rowCard(c, false, true)).join("") : emptyBox("찜한 매장 없음")}</div></div>
-    <div class="profile-section"><button type="button" class="section-link" data-go="recent">최근 본 매장 &gt;</button>
-      <div class="stack">${recents.length ? recents.map(c => rowCard(c)).join("") : emptyBox("최근 본 매장이 없어요")}</div></div>`;
+      <div class="stack">${favs.length ? favs.map(c => rowCard(c, false, true)).join("") : emptyBox("찜한 매장 없음")}</div></div>`;
 }
 
 /* 내 정보 입력/수정 화면 */
@@ -509,7 +506,7 @@ function resetReviewForm() {
 }
 
 /* ---------- 라우팅 ---------- */
-const VIEW_TAB = { home: "home", cafes: "cafes", attractions: "attractions", recent: "profile", favorites: "profile", profile: "profile", profileEdit: "profile", login: "profile", signup: "profile" };
+const VIEW_TAB = { home: "home", cafes: "cafes", attractions: "attractions", recent: "recent", favorites: "profile", profile: "profile", profileEdit: "profile", login: "profile", signup: "profile" };
 function tabFor(view, params) {
   if (VIEW_TAB[view]) return VIEW_TAB[view];
   if (view === "filter") return params.from === "attractions" ? "attractions" : "cafes";
