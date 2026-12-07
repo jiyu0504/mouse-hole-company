@@ -304,7 +304,7 @@ function placeCard(item) {            // 세로 카드 : 홈 / 목록 / 명소
     ${photo(item, "")}
     <div class="pcard-body">
       ${chipRow(item)}
-      <h3>${esc(item.name)}</h3>
+      <div class="pcard-title"><h3>${esc(item.name)}</h3>${isCafe ? `<span class="rate">${ratingText(item)}</span>` : ""}</div>
       <p class="addr">${esc(regionLine(item))}</p>
       <p class="mini">${esc(item.restriction || item.category)}</p>
       <div class="btn-row">
