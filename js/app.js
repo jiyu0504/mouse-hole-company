@@ -1,7 +1,7 @@
 "use strict";
 /* 같이갈개 · 반려동물 동반 카페 찾기
  *
- * 데이터 : data/dog_cafes.json (카페), data/outdoor_facilities.json (관광/명소)
+ * 데이터 : data/json/dog_cafes.json (카페), data/json/outdoor_facilities.json (관광/명소)
  *   두 파일은 같은 스키마를 쓴다.
  *   { id, name, location{sigungu,dong,roadAddress,jibunAddress,lat,lng}, contact{phone,homepage},
  *     hours{closedDays,text,byDay}, facility{parking,admissionFee,indoor,outdoor,petOnly,description},
@@ -12,7 +12,7 @@
  * ※ fetch를 쓰므로 index.html을 더블클릭(file://)하지 말고 로컬 서버로 열어야 한다.
  */
 
-const DATA_FILES = { cafes: "data/dog_cafes.json", places: "data/outdoor_facilities.json" }  /* 경로는 index.html 기준 */;
+const DATA_FILES = { cafes: "data/json/dog_cafes.json", places: "data/json/outdoor_facilities.json" }  /* 경로는 index.html 기준 */;
 const MEMBERS_FILE = "@@@";   /* 회원 목록 JSON 경로+파일명 (index.html 기준) ← @@@를 바꾸세요. 예: "members/members.json" */
 const PAGE_SIZE = 20;
 
