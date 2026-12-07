@@ -221,6 +221,8 @@ main { padding: var(--sp-1) var(--page-gutter) var(--nav-clearance); min-height:
 .btn-row { display: flex; gap: var(--sp-5); }
 .btn-row .btn { flex: 1; font-size: var(--fs-35xl); padding: var(--sp-1) var(--sp-1); height: 35px; line-height: 1; }
 .btn-row .btn.saved { background: var(--surface-field); }
+.pcard-title { display: flex; justify-content: space-between; gap: var(--sp-2); align-items: baseline; }
+.pcard-title h3 { min-width: 0; }
 
 /* ---------- 카드(가로) : 최근 본 / 찜 / 맞춤 추천 ---------- */
 .rcard { display: grid; grid-template-columns: var(--photo-row-width) minmax(0, 1fr); border: var(--border-width) solid var(--border); background: var(--surface-card); border-radius: var(--radius-card); overflow: hidden; }
