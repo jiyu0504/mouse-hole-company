@@ -5,7 +5,7 @@
  *   두 파일은 같은 스키마를 쓴다.
  *   { id, name, location{sigungu,dong,roadAddress,jibunAddress,lat,lng}, contact{phone,homepage},
  *     hours{closedDays,text,byDay}, facility{parking,admissionFee,indoor,outdoor,petOnly,description},
- *     conditions{ size{small,medium,large}, leash, vaccinationDisease, ... (Y/N) }, originalText{...} }
+ *     conditions{ size{small,medium,large}, leash, vaccinationDisease, ... (true/false) }, originalText{...} }
  *   → normalize()에서 화면용 객체로 한 번 바꿔서 쓴다. (JSON 구조가 바뀌면 normalize()만 고치면 됨)
  *
  * 후기(reviews)는 데이터 파일과 분리된 별도 데이터. 지금은 메모리 샘플이고, 서버가 생기면 이 부분만 교체.
@@ -151,29 +151,28 @@ function distanceKm(a, b) {
 }
 
 /* ---------- JSON → 화면용 객체 ---------- */
-const isYes = v => v === "Y" || v === "변동";   // '변동'은 상황에 따라 가능 → 가능 쪽으로 취급
+const isYes = v => v === true;   // '변동'은 상황에 따라 가능 → 가능 쪽으로 취급
 
 
 function normalize(raw, kind) {
   const c = raw.conditions || {}, f = raw.facility || {}, l = raw.location || {}, h = raw.hours || {};
   const sizes = [["small", "소형견"], ["medium", "중형견"], ["large", "대형견"]].filter(([k]) => isYes(c.size?.[k])).map(([, t]) => t);
   const offers = [];
-  if (f.parking === "Y") offers.push("주차 가능");
-  if (f.outdoor === "Y") offers.push("야외 공간");
-  if (c.leash === "N") offers.push("오프리쉬");                 // 목줄 의무가 없는 곳
+  if (f.parking === true) offers.push("주차 가능");
+  if (f.outdoor === true) offers.push("야외 공간");
+  if (c.leash === false) offers.push("오프리쉬");                // 목줄 의무가 없는 곳 (값이 없는 경우는 제외하려고 === false)
   const requires = [];                                           // 입장하려면 반려동물이 갖춰야 하는 조건
-  if (c.vaccinationDisease === "Y") requires.push("접종 완료");
-  if (c.aggressionBarking === "Y") requires.push("공격성 없음");
-  if (c.estrusRestriction === "Y") requires.push("중성화 완료");
-  if (c.dangerousBreedBan === "Y") requires.push("맹견 아님");
+  if (c.vaccinationDisease === true) requires.push("접종 완료");
+  if (c.aggressionBarking === true) requires.push("공격성 없음");
+  if (c.estrusRestriction === true) requires.push("중성화 완료");
+  if (c.dangerousBreedBan === true) requires.push("맹견 아님");
 
   const tags = [];
   tags.push(sizes.length === 3 ? "모든 크기" : sizes.join("·") || "크기 확인 필요");
-  if (f.parking === "Y") tags.push("주차 가능");
-  if (c.outdoorOnly === "Y") tags.push("야외만 가능");
-  else if (f.indoor === "Y") tags.push("실내 가능");
-  else if (f.outdoor === "Y") tags.push("야외");
-  if (f.petOnly && f.petOnly !== "해당없음") tags.push(f.petOnly);
+  if (f.parking === true) tags.push("주차 가능");
+  if (c.outdoorOnly === true) tags.push("야외만 가능");
+  else if (f.indoor === true) tags.push("실내 가능");
+  else if (f.outdoor === true) tags.push("야외");
 
   return {
     kind, id: raw.id, uid: `${kind}:${raw.id}`, name: raw.name,
