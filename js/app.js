@@ -87,7 +87,6 @@ function mountMap(item) {
 
 /* ---------- 필터 그룹 (필터 화면 / 와이어프레임 기준) ---------- */
 const FILTER_GROUPS = [
-  { key: "species",  title: "종",       items: ["개", "고양이"] },
   { key: "sizes",    title: "사이즈",    items: ["소형견", "중형견", "대형견"] },
   { key: "offers",   title: "편의 시설", items: ["주차 가능", "야외 공간", "오프리쉬"] },
   { key: "status",   title: "기타 조건", items: ["접종 완료", "공격성 없음", "중성화 완료", "맹견 아님"] }
