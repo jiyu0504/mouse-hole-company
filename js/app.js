@@ -109,7 +109,7 @@ const state = {
   members: [],            // 회원 목록 파일에서 읽은 회원 (아이디, 비밀번호, 닉네임, 크기, 지역)
   favorites: [],          // 카페 id
   recent: [],             // 카페 id
-  filters: { region: "", dong: "", species: [], sizes: [], offers: [], status: [] },
+  filters: { region: "", dong: "", sizes: [], offers: [], status: [] },
   limit: { cafes: PAGE_SIZE, places: PAGE_SIZE },
   current: { view: "home", params: {} },
   tab: "home",
@@ -153,12 +153,6 @@ function distanceKm(a, b) {
 /* ---------- JSON → 화면용 객체 ---------- */
 const isYes = v => v === "Y" || v === "변동";   // '변동'은 상황에 따라 가능 → 가능 쪽으로 취급
 
-function speciesOf(raw) {
-  const desc = raw.facility?.description || "";
-  const cat = /고양이|캣/.test(desc) || /고양이|캣|cats?\b/i.test(raw.name || "");
-  const dog = /애견|강아지|도그/.test(desc) || !cat;
-  return [dog ? "개" : null, cat ? "고양이" : null].filter(Boolean);
-}
 
 function normalize(raw, kind) {
   const c = raw.conditions || {}, f = raw.facility || {}, l = raw.location || {}, h = raw.hours || {};
@@ -190,7 +184,6 @@ function normalize(raw, kind) {
     closedDays: h.closedDays || "정보없음", hoursText: padTimes(h.text || "정보없음"),
     category: f.description || "", fee: f.admissionFee || "",
     restriction: raw.originalText?.restrictions || "",
-    species: kind === "cafe" ? speciesOf(raw) : ["개"],
     sizes, offers, requires, tags
   };
 }
@@ -207,15 +200,14 @@ function matches(item) {
   const f = state.filters;
   if (f.region && item.region !== f.region) return false;
   if (f.dong && item.dong !== f.dong) return false;
-  if (!f.species.every(s => item.species.includes(s))) return false;
   if (!f.sizes.every(s => item.sizes.includes(s))) return false;
   if (!f.offers.every(o => item.offers.includes(o))) return false;
   // 기타 조건 : '내 아이에게 해당하는 항목'을 고르면, 그 외 조건을 요구하는 곳은 제외
   if (f.status.length && item.requires.some(r => !f.status.includes(r))) return false;
   return true;
 }
-const filterCount = () => ["species", "sizes", "offers", "status"].reduce((n, k) => n + state.filters[k].length, 0) + (state.filters.dong ? 1 : 0);
-function resetFilters() { state.filters = { region: "", dong: "", species: [], sizes: [], offers: [], status: [] }; }
+const filterCount = () => ["sizes", "offers", "status"].reduce((n, k) => n + state.filters[k].length, 0) + (state.filters.dong ? 1 : 0);
+function resetFilters() { state.filters = { region: "", dong: "", sizes: [], offers: [], status: [] }; }
 function onFilterChange() {
   state.limit = { cafes: PAGE_SIZE, places: PAGE_SIZE };
   dropdowns.forEach(d => d.render());
